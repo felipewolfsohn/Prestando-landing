@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prestando — Hipotecas privadas en USD</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <header class="container">
+    <div class="brand"><div class="logo">🏠</div><div class="title">Prestando</div></div>
+    <nav><a href="#calculadoras">Calculadoras</a><a href="#beneficios">Beneficios</a><a href="#contacto">Contacto</a></nav>
+  </header>
+  <section class="hero container">
+    <h1>Préstamos hipotecarios privados en USD, <span class="accent">rápidos, seguros</span> y con <span class="accent">cuotas fijas</span>.</h1>
+    <p>Operamos en CABA y PBA seleccionadas. Hipoteca de primer grado. Tasa fija anual del <b>15%</b>.</p>
+    <div class="cta"><a href="#calculadoras" class="btn primary">Soy inversor</a><a href="#calculadoras" class="btn">Quiero un préstamo</a></div>
+  </section>
+  <section id="calculadoras" class="container cards">
+    <div class="card">
+      <h2>Calculadora para inversores</h2>
+      <div class="grid">
+        <label>Monto a invertir (USD)<input id="invAmount" type="number" value="100000" min="10000" step="1000"/></label>
+        <label>Plazo (meses)<select id="invMonths"><option>12</option><option>24</option><option>36</option><option>48</option><option selected>60</option></select></label>
+        <label>Tasa anual fija<input type="text" value="15%" disabled/></label>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">Cobro mensual</div><div class="v" id="invPmt">$0</div></div>
+        <div class="stat"><div class="k">Total cobrado</div><div class="v" id="invTotal">$0</div></div>
+        <div class="stat"><div class="k">Interés total</div><div class="v" id="invInt">$0</div></div>
+      </div>
+      <button class="btn primary" id="btnInvPdf">Descargar simulación (PDF)</button>
+    </div>
+    <div class="card">
+      <h2>Calculadora para prestatarios</h2>
+      <div class="grid">
+        <label>Destino<select id="purpose"><option value="buy" selected>Comprar una unidad (hasta 70% LTV)</option><option value="cash">Crédito contra unidad propia (hasta 40% LTV)</option></select></label>
+        <label>Valor de tasación (USD)<input id="appraised" type="number" value="150000" min="20000" step="1000"/></label>
+        <label>Plazo (meses)<select id="months"><option>12</option><option>24</option><option>36</option><option>48</option><option selected>60</option></select></label>
+        <label>Límite por LTV<input id="maxLoan" type="text" value="$0" disabled/></label>
+      </div>
+      <div class="grid">
+        <label>Monto a solicitar (USD)<input id="loan" type="number" value="105000" min="5000" step="1000"/></label>
+        <label>Tasa anual fija<input type="text" value="15%" disabled/></label>
+        <label>Fee de originación (3%)<input id="origFee" type="text" value="$0" disabled/></label>
+      </div>
+      <p class="note">A estos valores se suman los gastos de hipoteca (escribano, inscripción, informes, tasación y seguros), a cargo del prestatario.</p>
+      <div class="stats">
+        <div class="stat"><div class="k">Cuota mensual</div><div class="v" id="borPmt">$0</div></div>
+        <div class="stat"><div class="k">Total a pagar</div><div class="v" id="borTotal">$0</div></div>
+        <div class="stat"><div class="k">Máximo LTV</div><div class="v" id="ltvTxt">70%</div></div>
+      </div>
+      <button class="btn primary" id="btnBorPdf">Descargar simulación (PDF)</button>
+    </div>
+  </section>
+  <section id="beneficios" class="container cards two">
+    <div class="card"><h3>Beneficios para inversores</h3><ul><li>Renta mensual en USD con sistema francés</li><li>Hipoteca de primer grado a su favor</li><li>Proceso legal y registral ordenado</li><li>Elección de monto y plazo por operación</li></ul></div>
+    <div class="card"><h3>Beneficios para prestatarios</h3><ul><li>Pre-aprobación en 48 hs</li><li>Menos requisitos que el banco</li><li>Cancelación anticipada sin penalidad</li><li>Gastos financiables dentro del préstamo (opcional)</li></ul></div>
+  </section>
+  <section id="contacto" class="container">
+    <div class="card">
+      <h2>Contactanos</h2>
+      <form id="leadForm" class="grid">
+        <label>Nombre<input id="name" required/></label>
+        <label>Teléfono<input id="phone" required/></label>
+        <label>Email<input id="email" type="email" required/></label>
+        <label>¿Sos inversor o prestatario?<select id="role"><option>Inversor</option><option>Prestatario</option></select></label>
+        <label>Notas<textarea id="notes" rows="3" placeholder="Contanos cualquier detalle relevante"></textarea></label>
+        <button class="btn primary" type="submit">Enviar</button>
+      </form>
+      <p class="note small">Al enviar o descargar una simulación registramos tu interés para contactarte.</p>
+    </div>
+  </section>
+  <footer class="container footer">© <span id="year"></span> Prestando – Hipotecas privadas en USD.</footer>
+  <script src="script.js"></script>
+</body>
+</html>

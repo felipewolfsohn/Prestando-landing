@@ -1,0 +1,25 @@
+const RATE=0.15, LTV_BUY=0.70, LTV_CASH=0.40, ORIG_FEE=0.03;
+const WEB_APP_URL="PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE"; // reemplazar por tu URL de Apps Script cuando la generes
+const fmt = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(isFinite(n)?n:0);
+const frenchPayment=(P,annual,n)=>{const r=annual/12;return P*(r)/(1-Math.pow(1+r,-n));};
+
+// Inversor
+const invAmount=document.getElementById('invAmount'),invMonths=document.getElementById('invMonths'),invPmtEl=document.getElementById('invPmt'),invTotalEl=document.getElementById('invTotal'),invIntEl=document.getElementById('invInt');
+function updateInvestor(){const P=Number(invAmount.value||0),n=Number(invMonths.value||0),pmt=frenchPayment(P,RATE,n);invPmtEl.textContent=fmt(pmt);invTotalEl.textContent=fmt(pmt*n);invIntEl.textContent=fmt(pmt*n-P);}
+invAmount.addEventListener('input',updateInvestor);invMonths.addEventListener('change',updateInvestor);
+
+// Prestatario
+const purpose=document.getElementById('purpose'),appraised=document.getElementById('appraised'),months=document.getElementById('months'),maxLoan=document.getElementById('maxLoan'),loan=document.getElementById('loan'),origFee=document.getElementById('origFee'),borPmt=document.getElementById('borPmt'),borTotal=document.getElementById('borTotal'),ltvTxt=document.getElementById('ltvTxt');
+function updateBorrower(){const isBuy=purpose.value==='buy',ltv=isBuy?LTV_BUY:LTV_CASH,app=Number(appraised.value||0),max=Math.floor(app*ltv);maxLoan.value=fmt(max);ltvTxt.textContent=isBuy?'70%':'40%';if(Number(loan.value)>max) loan.value=max; const L=Number(loan.value||0),n=Number(months.value||0),pmt=frenchPayment(L,RATE,n);borPmt.textContent=fmt(pmt);borTotal.textContent=fmt(pmt*n);origFee.value=fmt(L*ORIG_FEE);}
+purpose.addEventListener('change',updateBorrower);appraised.addEventListener('input',updateBorrower);months.addEventListener('change',updateBorrower);loan.addEventListener('input',updateBorrower);
+
+// PDF y lead logging
+function logLead(extra={}){
+  const payload={timestamp:new Date().toISOString(),name:document.getElementById('name').value||'',phone:document.getElementById('phone').value||'',email:document.getElementById('email').value||'',role:document.getElementById('role').value||'',notes:document.getElementById('notes').value||'',investor:{amount:Number(invAmount.value||0),months:Number(invMonths.value||0),pmt:invPmtEl.textContent,total:invTotalEl.textContent},borrower:{purpose:purpose.value,appraised:Number(appraised.value||0),months:Number(months.value||0),maxLoan:maxLoan.value,loan:Number(loan.value||0),pmt:borPmt.textContent,total:borTotal.textContent,origFee:origFee.value},...extra};
+  if(!WEB_APP_URL || WEB_APP_URL.startsWith('PASTE_')) return; // no-op hasta que pegues tu URL
+  fetch(WEB_APP_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(payload)}).catch(()=>{});
+}
+document.getElementById('btnInvPdf').addEventListener('click',()=>{const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});let y=64;doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Simulación de Inversión – Prestando',300,y,{align:'center'});y+=28;doc.setFontSize(12);doc.setFont('helvetica','normal');doc.text(`Monto invertido: ${invAmount.value}`,48,y);y+=18;doc.text(`Plazo (meses): ${invMonths.value}`,48,y);y+=18;doc.text(`Tasa anual fija: 15%`,48,y);y+=24;doc.text(`Cobro mensual: ${invPmtEl.textContent}`,48,y);y+=18;doc.text(`Total cobrado: ${invTotalEl.textContent}`,48,y);y+=18;doc.text(`Interés total: ${invIntEl.textContent}`,48,y);y+=28;doc.save('Simulacion_Inversion_Prestando.pdf');logLead({event:'download_investor_pdf'});});
+document.getElementById('btnBorPdf').addEventListener('click',()=>{const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'pt',format:'a4'});let y=64;doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text('Simulación de Préstamo – Prestando',300,y,{align:'center'});y+=28;doc.setFontSize(12);doc.setFont('helvetica','normal');doc.text(`Destino: ${purpose.value==='buy'?'Compra de vivienda':'Crédito contra unidad'}`,48,y);y+=18;doc.text(`Valor de tasación: ${appraised.value}`,48,y);y+=18;doc.text(`Máximo por LTV: ${maxLoan.value}`,48,y);y+=18;doc.text(`Monto solicitado: ${loan.value}`,48,y);y+=18;doc.text(`Plazo (meses): ${months.value}`,48,y);y+=18;doc.text(`Tasa anual fija: 15%`,48,y);y+=24;doc.text(`Cuota mensual: ${borPmt.textContent}`,48,y);y+=18;doc.text(`Total a pagar: ${borTotal.textContent}`,48,y);y+=18;doc.text(`Fee de originación (3%): ${origFee.value}`,48,y);y+=28;doc.text('Nota: Gastos de hipoteca y registrales a cargo del prestatario.',48,y);doc.save('Simulacion_Prestamo_Prestando.pdf');logLead({event:'download_borrower_pdf'});});
+const form=document.getElementById('leadForm');form.addEventListener('submit',e=>{e.preventDefault();logLead({event:'form_submit'});alert('¡Gracias! Te vamos a contactar pronto.');form.reset();});
+function init(){updateInvestor();updateBorrower();document.getElementById('year').textContent=new Date().getFullYear();}init();
