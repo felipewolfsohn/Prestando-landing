@@ -1,5 +1,5 @@
 const RATE=0.15, LTV_BUY=0.70, LTV_CASH=0.40, ORIG_FEE=0.03;
-const WEB_APP_URL="PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE"; // reemplazar por tu URL de Apps Script cuando la generes
+const WEB_APP_URL="https://script.google.com/macros/s/AKfycbxONCoh2eOlD4c5CbRlLucxt8j-SooJsYtJhTEl6uuzZ68QtAgAKAXLxxoTExdQQDjM/exec"; // reemplazar por tu URL de Apps Script cuando la generes
 const fmt = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(isFinite(n)?n:0);
 const frenchPayment=(P,annual,n)=>{const r=annual/12;return P*(r)/(1-Math.pow(1+r,-n));};
 
